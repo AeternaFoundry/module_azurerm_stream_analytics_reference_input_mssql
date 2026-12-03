@@ -78,6 +78,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_reference_input_mssqls : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_reference_input_mssqls : (
         length(v.server) > 0
       )
     ])
@@ -118,6 +126,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_reference_input_mssqls : (
+        v.refresh_interval_duration == null || (can(regex("[0-9]{2}:[0-9]{2}:[0-9]{2}", v.refresh_interval_duration)))
+      )
+    ])
+    error_message = "must have the following format hh:mm:ss"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_reference_input_mssqls : (
         length(v.full_snapshot_query) > 0
       )
     ])
@@ -139,6 +155,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
